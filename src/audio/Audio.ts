@@ -10,6 +10,21 @@ import { Audio as ThreeAudio, AudioListener, PositionalAudio, Vector3, type Came
 
 export type Bus = 'music' | 'sfx' | 'ui';
 
+/**
+ * Ce que le système audio utilise d'une voix. `THREE.Audio` (GainNode) et `THREE.PositionalAudio` (PannerNode)
+ * n'ont pas le même type générique : une interface structurelle commune évite de les opposer.
+ */
+interface Voice {
+  gain: GainNode;
+  isPlaying: boolean;
+  play(): unknown;
+  stop(): unknown;
+  setBuffer(buffer: AudioBuffer): unknown;
+  setLoop(loop: boolean): unknown;
+  setVolume(volume: number): unknown;
+  setPlaybackRate(rate: number): unknown;
+}
+
 export interface PlayOptions {
   bus?: Bus;
   volume?: number;
@@ -126,13 +141,13 @@ export class AudioSystem {
 
   // ----- Lecture -----
 
-  private route<T extends ThreeAudio>(sound: T, bus: Bus): T {
+  private route<T extends Voice>(sound: T, bus: Bus): T {
     sound.gain.disconnect();
     sound.gain.connect(this.buses[bus]);
     return sound;
   }
 
-  private pickVoice<T extends ThreeAudio>(voices: T[]): T {
+  private pickVoice<T extends Voice>(voices: T[]): T {
     // Une voix libre, sinon on recycle la première (la plus ancienne en pratique).
     const free = voices.find((v) => !v.isPlaying);
     if (free) return free;
@@ -142,7 +157,7 @@ export class AudioSystem {
     return v;
   }
 
-  private configure(sound: ThreeAudio, key: string, opts: PlayOptions): void {
+  private configure(sound: Voice, key: string, opts: PlayOptions): void {
     this.route(sound, opts.bus ?? 'sfx');
     sound.setBuffer(this.buffer(key));
     sound.setLoop(!!opts.loop);
