@@ -1,0 +1,54 @@
+{
+  "name": "forge-engine",
+  "version": "0.2.0",
+  "description": "Moteur de jeu 3D pour navigateur, bâti sur Three.js (ECS, physique, rendu avancé, outils).",
+  "type": "module",
+  "main": "./dist/forge.js",
+  "module": "./dist/forge.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/forge.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run build:lib && npm run build:types",
+    "build:lib": "vite build --mode lib",
+    "build:types": "tsc -p tsconfig.build.json",
+    "build:demo": "vite build --mode demo",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "prepare": "npm run build",
+    "check": "npm run typecheck && npm test"
+  },
+  "peerDependencies": {
+    "three": ">=0.170.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/three": "^0.172.0",
+    "three": "^0.172.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Vanitas-B-MC/forge.git"
+  },
+  "license": "MIT",
+  "keywords": [
+    "threejs",
+    "game-engine",
+    "ecs",
+    "physics",
+    "webgl"
+  ]
+}

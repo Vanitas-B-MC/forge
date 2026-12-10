@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FORGE — démo du moteur</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #0b0d12; overflow: hidden; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #f1f1f1; }
+      #app { position: fixed; inset: 0; }
+      .hud { position: fixed; pointer-events: none; z-index: 30; }
+      #crosshair { left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
+      #hint { left: 16px; bottom: 14px; font-size: 13px; line-height: 1.6; opacity: .85; text-shadow: 0 1px 2px #000; }
+      #hint kbd { font: 12px ui-monospace, monospace; background: rgba(255,255,255,.14); border-radius: 4px; padding: 1px 5px; }
+      #toast { left: 50%; top: 18%; transform: translateX(-50%); font-size: 22px; font-weight: 600; letter-spacing: .04em; opacity: 0; transition: opacity .4s; text-shadow: 0 2px 8px #000; }
+      #menu { position: fixed; inset: 0; z-index: 45; display: flex; align-items: center; justify-content: center; background: rgba(8,10,14,.6); backdrop-filter: blur(4px); cursor: pointer; }
+      #menu .card { text-align: center; padding: 32px 44px; border-radius: 14px; background: rgba(20,24,32,.85); border: 1px solid rgba(255,255,255,.08); }
+      #menu h1 { margin: 0 0 4px; font-size: 44px; letter-spacing: .3em; font-weight: 800; }
+      #menu p { margin: 6px 0; opacity: .75; }
+      #menu .go { margin-top: 18px; font-size: 18px; opacity: 1; }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="crosshair" class="hud"></div>
+    <div id="toast" class="hud"></div>
+    <div id="hint" class="hud">
+      <kbd>ZQSD</kbd>/<kbd>WASD</kbd> bouger · <kbd>Espace</kbd> sauter · <kbd>Maj</kbd> courir · <kbd>Clic</kbd> tirer · <kbd>E</kbd> pousser l'objet visé<br />
+      <kbd>1</kbd> mode PS1 · <kbd>2</kbd> bloom · <kbd>3</kbd> contours · <kbd>P</kbd>/<kbd>L</kbd> sauver/charger · <kbd>F3</kbd> debug · <kbd>Échap</kbd> pause
+    </div>
+    <div id="menu">
+      <div class="card">
+        <h1>FORGE</h1>
+        <p>Démo du moteur 3D</p>
+        <p class="go">Cliquer pour jouer</p>
+      </div>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
