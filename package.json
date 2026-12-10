@@ -1,6 +1,6 @@
 {
   "name": "forge-engine",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Moteur de jeu 3D pour navigateur, bâti sur Three.js (ECS, physique, rendu avancé, outils).",
   "type": "module",
   "main": "./dist/forge.js",
@@ -50,9 +50,5 @@
     "ecs",
     "physics",
     "webgl"
-  ],
-  "allowScripts": {
-    "esbuild@0.28.2": true,
-    "esbuild@0.25.12": true
-  }
+  ]
 }

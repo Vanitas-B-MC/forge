@@ -10,7 +10,7 @@ export interface ThirdPersonOptions {
   maxDistance?: number;
   /** Hauteur du point visé au-dessus de la cible (≈ épaules). */
   height?: number;
-  /** Décalage latéral (vue « par-dessus l'épaule »). 0 = centré. */
+  /** Décalage latéral (vue « par-dessus l'épaule »). 0 = centré. Les changements sont lissés. */
   shoulder?: number;
   /** Limites de l'angle vertical (radians). Positif = caméra au-dessus. */
   minPitch?: number;
@@ -58,6 +58,8 @@ export class ThirdPersonCamera {
 
   /** Distance réelle (réduite quand un mur est entre la caméra et le personnage). */
   private current: number;
+  /** Décalage d'épaule réellement appliqué (suit `shoulder` en douceur : activation du shift lock...). */
+  private currentShoulder: number;
   private pivot = { x: 0, y: 0, z: 0 };
   private initialized = false;
   private shake = 0;
@@ -81,6 +83,7 @@ export class ThirdPersonCamera {
     this.collisionRadius = o.collisionRadius ?? 0.25;
     this.collisionMask = o.collisionMask;
     this.current = this.distance;
+    this.currentShoulder = this.shoulder;
   }
 
   /** Direction horizontale « devant » la caméra (normalisée). */
@@ -138,7 +141,9 @@ export class ThirdPersonCamera {
 
     // Point d'orbite décalé sur l'épaule.
     const r = this.right;
-    const ox = p.x + r.x * this.shoulder, oy = p.y, oz = p.z + r.z * this.shoulder;
+    this.currentShoulder = dt > 0 ? this.currentShoulder + (this.shoulder - this.currentShoulder) * (1 - Math.exp(-10 * dt)) : this.shoulder;
+    const sh = this.currentShoulder;
+    const ox = p.x + r.x * sh, oy = p.y, oz = p.z + r.z * sh;
     const cp = Math.cos(this.pitch);
     const dir = { x: Math.sin(this.yaw) * cp, y: Math.sin(this.pitch), z: Math.cos(this.yaw) * cp };
 

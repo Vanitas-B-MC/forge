@@ -15,14 +15,14 @@ Il sert de base commune à mes jeux 3D : on écrit le gameplay, le moteur s'occu
 | **Cœur** | Boucle à pas fixe 60 Hz + interpolation (fluide à 144 Hz), `timeScale` (ralenti / pause), bus d'évènements typé, pools d'objets, maths (`damp`, `lerpAngle`...) |
 | **ECS** | Entités / composants / systèmes, stockage en *sparse sets*, requêtes en cache (`all` / `none`), phases `fixed` / `update` / `late`, destruction différée sans risque |
 | **Scènes** | Cycle de vie `preload → init → enter → exit → dispose`, chargement avec barre de progression, fondu enchaîné, `restart()` |
-| **Entrées** | Actions et axes remappables, clavier (AZERTY géré automatiquement), souris + pointer lock, manette, `consume()` sûr en pas fixe |
+| **Entrées** | Actions et axes remappables, clavier (AZERTY géré automatiquement, `keyLabel()` affiche la vraie touche), souris + pointer lock, manette, `consume()` sûr en pas fixe, champs texte ignorés |
 | **Ressources** | glTF (+ Draco), textures, sons, JSON ; cache, dédoublonnage, `instantiate()` compatible squelettes animés |
 | **Audio** | Bus master / music / sfx / ui, sons 3D avec pool de voix, musique en fondu enchaîné, sons synthétisés par code |
 | **Physique** | Maison, sans dépendance : sphère, capsule, boîte, terrain (heightfield), maillage (trimesh) ; rebond, frottement, mise en veille, couches de collision, triggers, raycast, requêtes de chevauchement |
 | **Personnage** | Contrôleur FPS / 3e personne : glissement le long des murs, pentes, marches, collage au sol, saut avec *coyote time*, poussée des objets |
 | **Rendu** | Qualité *low → ultra* modifiable à chaud, résolution dynamique, soleil dont les ombres suivent le joueur, instancing, LOD, précompilation des shaders |
 | **Post-process** | Bloom, look PS1 (pixels + couleurs 15 bits + tramage), étalonnage (vignette, grain, aberration chromatique...), FXAA, contour de sélection ; désactivé = rendu direct, zéro coût |
-| **Styles** | Tremblement de sommets PS1, contours cartoon par coque inversée |
+| **Styles** | Tremblement de sommets PS1, contours cartoon par coque inversée, traînées lumineuses (`Trail`) pour les lames et projectiles |
 | **IA** | Machine à états (`StateMachine`), grille de navigation + A* avec chemins lissés (`NavGrid`), construite à partir de la physique |
 | **Caméra** | `ThirdPersonCamera` : orbite souris/stick, zoom, suivi lissé, anti-traversée des murs, secousses |
 | **Outils** | Panneau de debug F3 (stats + réglages en direct), sauvegardes versionnées avec migrations, aléatoire à graine, bruit Simplex / fBm / ridged / warp, terrain procédural, particules |
@@ -179,6 +179,10 @@ applyPS1StyleDeep(modele);                            // sommets qui tremblent
 addOutline(modele, { color: 0x222222, thickness: 0.03 }); // contour cartoon
 
 const arbres = new InstancedGroup(geo, mat, 5000, { castShadow: true }); // 1 draw call
+
+const trainee = new Trail({ color: 0xffd27a, lifetime: 0.18 }); // traînée de lame
+this.add(trainee.mesh);
+trainee.update(dt, baseLame, pointeLame, enAttaque);
 ```
 
 ### Outils

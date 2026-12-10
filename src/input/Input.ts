@@ -67,8 +67,13 @@ export class Input {
       this.cleanup.push(() => target.removeEventListener(type, fn as EventListener, opts));
     };
 
+    // Saisie dans un champ texte (nom du personnage, chat...) : le jeu ne réagit pas aux touches.
+    const typing = (e: Event) => {
+      const t = e.target as HTMLElement | null;
+      return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable === true);
+    };
     on(window, 'keydown', (e: KeyboardEvent) => {
-      if (e.repeat) return;
+      if (e.repeat || typing(e)) return;
       this.press(e.code);
       if (this.preventDefaultKeys.has(e.code)) e.preventDefault();
     });
@@ -88,6 +93,7 @@ export class Input {
       this.pendingWheel += Math.sign(e.deltaY);
     }, { passive: true });
     on(element, 'contextmenu', (e: Event) => e.preventDefault());
+    void this.loadKeyboardLayout();
     // Perte de focus : on relâche tout pour éviter les touches « collées ».
     on(window, 'blur', () => this.releaseAll());
     on(document, 'visibilitychange', () => document.hidden && this.releaseAll());
@@ -106,6 +112,38 @@ export class Input {
   bindAxis(name: string, binding: AxisBinding): this {
     this.axes.set(name, binding);
     return this;
+  }
+
+  private layout: Map<string, string> | null = null;
+
+  /**
+   * Charge la disposition réelle du clavier (Chrome / Edge) : `keyLabel('KeyQ')` renverra « A » en AZERTY.
+   * Appelé automatiquement ; sans support navigateur, les libellés QWERTY sont utilisés.
+   */
+  async loadKeyboardLayout(): Promise<void> {
+    try {
+      const kb = (navigator as { keyboard?: { getLayoutMap?: () => Promise<Map<string, string>> } }).keyboard;
+      if (kb?.getLayoutMap) this.layout = await kb.getLayoutMap();
+    } catch {
+      /* non supporté */
+    }
+  }
+
+  /** Libellé lisible d'un code de touche, selon la disposition du clavier du joueur. */
+  keyLabel(code: string): string {
+    const fromLayout = this.layout?.get(code);
+    if (fromLayout) return fromLayout === ' ' ? 'Espace' : fromLayout.toUpperCase();
+    const names: Record<string, string> = {
+      Mouse0: 'Clic G', Mouse1: 'Clic M', Mouse2: 'Clic D', Space: 'Espace', ShiftLeft: 'Maj', ShiftRight: 'Maj',
+      ControlLeft: 'Ctrl', ControlRight: 'Ctrl', Escape: 'Échap', Enter: 'Entrée', Tab: 'Tab', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→',
+    };
+    return names[code] ?? code.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Pad:/, '🎮 ');
+  }
+
+  /** Libellé de la première touche liée à une action. */
+  actionLabel(action: string): string {
+    const code = this.actions.get(action)?.find((c) => !c.startsWith('Pad:'));
+    return code ? this.keyLabel(code) : '';
   }
 
   getBinding(action: string): readonly string[] {

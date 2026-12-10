@@ -33,6 +33,7 @@ export { QualityPresets, detectQuality, type QualityLevel, type QualitySettings 
 export { applyPS1Style, removePS1Style, applyPS1StyleDeep, addOutline, removeOutline } from './render/materials';
 export { InstancedGroup, createLOD, type InstanceTransform } from './render/Instancing';
 export { Sun, type SunOptions } from './render/Sun';
+export { Trail, type TrailOptions } from './render/Trail';
 export { trimeshFromObject, boxFromObject, addStaticMesh, PhysicsDebugView } from './render/physicsBridge';
 
 // Outils
@@ -44,4 +45,4 @@ export { ParticleSystem, type BurstOptions } from './tools/Particles';
 export { NavGrid, type NavGridOptions, type NavPoint } from './tools/NavGrid';
 export { ThirdPersonCamera, type ThirdPersonOptions } from './tools/ThirdPersonCamera';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
